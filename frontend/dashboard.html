@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · FoodRescue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <a class="brand" href="index.html">
+          <span class="brand-mark">F</span>
+          <span>Food<span class="brand-accent">Rescue</span><small>Control Workspace</small></span>
+        </a>
+        <nav class="sidebar-nav" id="sidebarNav"></nav>
+      </div>
+
+      <div class="sidebar-user">
+        <div>
+          <strong id="sidebarUserName">Loading...</strong>
+          <small id="sidebarUserRole">—</small>
+        </div>
+        <span class="status-pill" id="sidebarVerifyBadge">—</span>
+        <div class="inline-actions" style="margin-top: 4px;">
+          <button type="button" class="btn btn-outline btn-sm" id="openApiModalBtn">API</button>
+          <button type="button" class="btn btn-danger-outline btn-sm" id="logoutBtn" style="flex:1;">Sign out</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="workspace-main">
+      <div class="workspace-topbar">
+        <div class="inline-actions">
+          <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" id="mobileMenuBtn">☰ Menu</button>
+          <div>
+            <h1 id="viewTitle" style="font-size: 24px;">Dashboard Overview</h1>
+            <p id="viewSubtitle" style="margin: 2px 0 0; font-size: 13px; color: var(--muted);">Loading workspace data...</p>
+          </div>
+        </div>
+        <div class="inline-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="refreshDashboardBtn">↻ Refresh</button>
+          <button type="button" class="btn btn-primary btn-sm hidden" id="primaryActionBtn">+ Add food listing</button>
+        </div>
+      </div>
+
+      <div id="dashboardAlert"></div>
+      <div id="workspaceContent"></div>
+    </main>
+  </div>
+
+  <!-- Create / Edit Food Listing Modal -->
+  <div class="modal-backdrop" id="listingModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="listingModalTitle">Publish Surplus Food</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="closeListingModalBtn">Close</button>
+      </div>
+      <form id="listingForm" class="form-stack">
+        <input type="hidden" name="listing_id" id="listingIdField">
+        <label class="field">
+          Food name
+          <input name="food_name" id="foodNameField" required maxlength="120" placeholder="e.g. Steamed rice and vegetable curry">
+        </label>
+        <div class="form-row">
+          <label class="field">
+            Category
+            <select name="category" id="categoryField">
+              <option value="Cooked Meals">Cooked Meals</option>
+              <option value="Bakery & Bread">Bakery &amp; Bread</option>
+              <option value="Fruits & Vegetables">Fruits &amp; Vegetables</option>
+              <option value="Packaged Food">Packaged Food</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+          <label class="field">
+            Quantity (kg)
+            <input type="number" name="quantity_kg" id="quantityField" min="0.1" step="0.1" required placeholder="3.5">
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field">
+            Estimated servings
+            <input type="number" name="servings" id="servingsField" min="0" step="1" placeholder="Optional">
+          </label>
+          <label class="field">
+            Food photo (optional)
+            <input type="file" id="foodImageInput" accept="image/png,image/jpeg,image/webp">
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field">
+            Prepared at
+            <input type="datetime-local" name="prepared_at" id="preparedAtField" required>
+          </label>
+          <label class="field">
+            Pickup deadline
+            <input type="datetime-local" name="pickup_deadline" id="deadlineField" required>
+          </label>
+        </div>
+        <label class="field">
+          Pickup address
+          <input name="pickup_address" id="addressField" required maxlength="250" placeholder="Building, street, landmark">
+        </label>
+        <label class="field">
+          Description &amp; handling notes
+          <textarea name="description" id="descriptionField" rows="3" maxlength="500" placeholder="Ingredients, allergen notes, packaging, storage temperature..."></textarea>
+        </label>
+        <div id="listingFormAlert"></div>
+        <div class="inline-actions" style="justify-content: flex-end;">
+          <button type="submit" class="btn btn-primary" id="saveListingBtn">Publish listing</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Collection Completion / Update Modal -->
+  <div class="modal-backdrop" id="collectionModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="collectionModalTitle">Update Collection</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="closeCollectionModalBtn">Close</button>
+      </div>
+      <form id="collectionForm" class="form-stack">
+        <input type="hidden" id="colModeField">
+        <input type="hidden" id="colTargetIdField">
+        <label class="field" id="colStatusWrapper">
+          Collection status
+          <select id="colStatusField">
+            <option value="in_transit">In transit</option>
+            <option value="collected">Collected</option>
+            <option value="distributed">Distributed to beneficiaries</option>
+          </select>
+        </label>
+        <label class="field">
+          Actual collected weight (kg)
+          <input type="number" id="colWeightField" min="0.1" step="0.1" required>
+        </label>
+        <label class="field">
+          Notes (distribution location, condition, etc.)
+          <textarea id="colNotesField" rows="3" maxlength="300" placeholder="Optional handover or distribution note"></textarea>
+        </label>
+        <div id="collectionFormAlert"></div>
+        <div class="inline-actions" style="justify-content: flex-end;">
+          <button type="submit" class="btn btn-primary" id="saveCollectionBtn">Save update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- API Connection Modal -->
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Google Apps Script API URL</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="closeApiModalBtn">Close</button>
+      </div>
+      <form id="apiConfigForm" class="form-stack">
+        <label class="field">
+          Web App URL
+          <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" required>
+        </label>
+        <div id="apiTestResult"></div>
+        <div class="inline-actions" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-outline btn-sm" id="clearApiUrlBtn">Reset</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save &amp; Test</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

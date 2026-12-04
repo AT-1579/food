@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ listing['Food_Name'] }} · FoodRescue{% endblock %}
+{% block content %}
+<div class="detail-layout">
+  <div>
+    {% if listing['Food_Image_URL'] %}
+      <img class="detail-image" src="{{ listing['Food_Image_URL'] }}" alt="{{ listing['Food_Name'] }}">
+    {% else %}
+      <div class="detail-placeholder">🥘</div>
+    {% endif %}
+  </div>
+  <div class="detail-copy">
+    <div class="eyebrow">FOOD RESCUE LISTING · {{ listing['Food_Category'] or 'SURPLUS' }}</div>
+    <span class="status-pill">● {{ listing['Listing_Status'] }}</span>
+    <h1>{{ listing['Food_Name'] }}</h1>
+    <p>{{ listing['Food_Description'] or 'Surplus food shared by a registered provider.' }}</p>
+    <div class="detail-facts">
+      <div><small>Available quantity</small><strong>{{ listing['Quantity_KG'] }} kg</strong></div>
+      <div><small>Estimated servings</small><strong>{{ listing['Estimated_Servings'] or 'Not specified' }}</strong></div>
+      <div><small>Prepared at</small><strong>{{ listing['Prepared_DateTime'] or '—' }}</strong></div>
+      <div><small>Pickup by</small><strong>{{ listing['Pickup_Deadline'] }}</strong></div>
+      <div><small>Provider ID</small><strong>{{ listing['Provider_ID'] }}</strong></div>
+      <div><small>Pickup location</small><strong>{{ listing['Pickup_Address'] }}</strong></div>
+    </div>
+
+    {% if g.user and g.user['Role'] in ['NGO', 'Volunteer'] and g.user['Verification_Status'] == 'Verified' and listing['Listing_Status'] in ['Available', 'Requested'] %}
+      <form method="post" action="{{ url_for('request_pickup', food_id=listing['Food_ID']) }}" class="form-stack">
+        <div class="form-row">
+          <label>Requested quantity (kg)
+            <input type="number" name="quantity_kg" min="0.1" max="{{ listing['Quantity_KG'] }}" step="0.1" value="{{ listing['Quantity_KG'] }}" required>
+          </label>
+          <label>Number of people (optional)
+            <input type="number" name="people" min="1" step="1" placeholder="e.g. 25">
+          </label>
+        </div>
+        <label>Planned pickup time (optional)
+          <input type="datetime-local" name="pickup_datetime">
+        </label>
+        <label>Message to provider
+          <input name="message" maxlength="300" placeholder="Optional pickup details">
+        </label>
+        <button type="submit" class="btn btn-primary">Request pickup →</button>
+      </form>
+    {% elif not g.user %}
+      <a class="btn btn-primary" href="{{ url_for('login') }}">Sign in to request pickup</a>
+    {% endif %}
+    <p class="tiny-note">FoodRescue does not certify food safety. Collection must follow applicable food-safety and handling practices.</p>
+  </div>
+</div>
+{% endblock %}

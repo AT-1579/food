@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FoodRescue · AI-Powered Food Waste Reduction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">F</span>
+      <span>Food<span class="brand-accent">Rescue</span><small>Surplus food redistribution network</small></span>
+    </a>
+    <nav class="nav-links" id="topNav">
+      <a href="#available">Explore food</a>
+      <button type="button" class="api-pill" id="openApiModalBtn">
+        <span class="api-dot" id="apiStatusDot"></span>
+        <span id="apiStatusText">API not connected</span>
+      </button>
+      <a href="login.html" id="navLoginLink">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="register.html" id="navRegisterLink">Create account</a>
+      <a class="btn btn-primary btn-sm hidden" href="dashboard.html" id="navDashboardLink">Dashboard</a>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <div id="setupBanner" class="setup-banner hidden">
+      <div>
+        <strong>Google Apps Script Web App URL not configured yet.</strong>
+        Connect your deployed Apps Script <code>/exec</code> URL to load live Google Sheets data.
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" id="bannerConfigBtn">Connect URL</button>
+    </div>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><span class="pulse-dot"></span> Sustainability &amp; Surplus Redistribution</div>
+        <h1>Good food should <em>feed people,</em> not bins.</h1>
+        <p>FoodRescue connects canteens, restaurants and event organisers with verified NGOs and volunteers so surplus edible food is collected safely and tracked in real time.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="register.html">Join the network →</a>
+          <a class="btn btn-outline" href="#available">Browse surplus food</a>
+        </div>
+      </div>
+      <div class="hero-panel">
+        <div class="hero-panel-card">
+          <div>
+            <strong>Google Sheets + Apps Script</strong>
+            <span>Cloud-backed live inventory &amp; audit trail</span>
+          </div>
+          <span class="status-pill status-available">Live</span>
+        </div>
+        <div class="hero-panel-card">
+          <div>
+            <strong>Verified Collection Flow</strong>
+            <span>Provider approval → NGO/Volunteer pickup → Distribution</span>
+          </div>
+          <span class="status-pill status-approved">Tracked</span>
+        </div>
+        <div class="hero-panel-card">
+          <div>
+            <strong>Raspberry Pi 5 IoT Ready</strong>
+            <span>Modular camera &amp; HX711 load-cell ingestion</span>
+          </div>
+          <span class="status-pill status-requested">IoT Layer</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Active Listings</div>
+        <div class="kpi-value" id="statActive">0</div>
+        <div class="kpi-sub">Open for pickup requests</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Food Rescued</div>
+        <div class="kpi-value" id="statKg">0.0 kg</div>
+        <div class="kpi-sub">Verified collected weight</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Estimated Meals</div>
+        <div class="kpi-value" id="statMeals">0</div>
+        <div class="kpi-sub">Based on 0.4 kg per meal</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Verified Partners</div>
+        <div class="kpi-value" id="statPartners">0</div>
+        <div class="kpi-sub">NGOs &amp; community volunteers</div>
+      </div>
+    </section>
+
+    <section id="available">
+      <div class="section-head">
+        <div>
+          <h2>Available Surplus Food</h2>
+          <p>Listings shared by registered providers with active pickup windows.</p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="dashboard.html">Open workspace →</a>
+      </div>
+
+      <div class="filter-bar">
+        <input type="search" id="publicSearch" placeholder="Search food, provider, or area...">
+        <select id="publicCategory">
+          <option value="">All categories</option>
+          <option value="Cooked Meals">Cooked Meals</option>
+          <option value="Bakery & Bread">Bakery &amp; Bread</option>
+          <option value="Fruits & Vegetables">Fruits &amp; Vegetables</option>
+          <option value="Packaged Food">Packaged Food</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div id="publicAlert"></div>
+      <div id="publicFoodGrid" class="food-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© 2026 FoodRescue · B.Tech Engineering Prototype</span>
+    <span>Backed by Google Sheets &amp; Google Apps Script</span>
+  </footer>
+
+  <!-- API Connection Modal -->
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Connect Google Apps Script API</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="closeApiModalBtn">Close</button>
+      </div>
+      <p style="font-size: 13px; color: var(--muted); margin-top: 0;">
+        Paste your deployed Google Apps Script Web App URL (ending in <code>/exec</code>). It will be saved in your browser for local testing.
+      </p>
+      <form id="apiConfigForm" class="form-stack">
+        <label class="field">
+          Web App URL
+          <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" required>
+        </label>
+        <div id="apiTestResult"></div>
+        <div class="inline-actions" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-outline btn-sm" id="clearApiUrlBtn">Reset</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save &amp; Test Connection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/public.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Add food · FoodRescue{% endblock %}
+{% block content %}
+<div class="form-page">
+  <div class="form-intro">
+    <div class="eyebrow">SHARE SURPLUS FOOD</div>
+    <h1>Give good food<br><em>a next destination.</em></h1>
+    <p>Provide clear details so a verified NGO or volunteer can coordinate collection.</p>
+    <div class="safety-note">
+      <strong>Food safety matters</strong>
+      <span>Only list food that has been safely prepared, stored and transported. Include accurate preparation and pickup times.</span>
+    </div>
+  </div>
+  <div class="form-card wide">
+    <h2>Food listing details</h2>
+    <form method="post" action="{{ url_for('new_food') }}" enctype="multipart/form-data" class="form-stack">
+      <div class="form-row">
+        <label>Food name
+          <input name="food_name" required maxlength="120" value="{{ form.get('food_name', '') if form else '' }}" placeholder="e.g. Rice and vegetable curry">
+        </label>
+        <label>Category
+          <select name="category">
+            {% set cur_cat = form.get('category', 'Cooked Meal') if form else 'Cooked Meal' %}
+            <option value="Cooked Meal" {% if cur_cat == 'Cooked Meal' %}selected{% endif %}>Cooked Meal</option>
+            <option value="Bakery & Bread" {% if cur_cat == 'Bakery & Bread' %}selected{% endif %}>Bakery &amp; Bread</option>
+            <option value="Fruits & Vegetables" {% if cur_cat == 'Fruits & Vegetables' %}selected{% endif %}>Fruits &amp; Vegetables</option>
+            <option value="Packaged Food" {% if cur_cat == 'Packaged Food' %}selected{% endif %}>Packaged Food</option>
+            <option value="Other" {% if cur_cat == 'Other' %}selected{% endif %}>Other</option>
+          </select>
+        </label>
+      </div>
+      <label>Description
+        <textarea name="description" rows="3" maxlength="500" placeholder="Ingredients, packaging, dietary details, etc.">{{ form.get('description', '') if form else '' }}</textarea>
+      </label>
+      <div class="form-row">
+        <label>Quantity (kg)
+          <input type="number" name="quantity_kg" min="0.1" step="0.1" required value="{{ form.get('quantity_kg', '') if form else '' }}" placeholder="e.g. 3.5">
+        </label>
+        <label>Estimated servings
+          <input type="number" name="servings" min="0" step="1" value="{{ form.get('servings', '') if form else '' }}" placeholder="Optional">
+        </label>
+      </div>
+      <div class="form-row">
+        <label>Prepared at
+          <input type="datetime-local" name="prepared_at" required value="{{ form.get('prepared_at', '') if form else '' }}">
+        </label>
+        <label>Pickup deadline
+          <input type="datetime-local" name="pickup_deadline" required value="{{ form.get('pickup_deadline', '') if form else '' }}">
+        </label>
+      </div>
+      <label>Expiry time (optional)
+        <input type="datetime-local" name="expiry_at" value="{{ form.get('expiry_at', '') if form else '' }}">
+      </label>
+      <label>Pickup address
+        <input name="pickup_address" required maxlength="250" value="{{ form.get('pickup_address', '') if form else '' }}" placeholder="Building, street, area">
+      </label>
+      <div class="form-row">
+        <label>Food photo (optional)
+          <input type="file" name="food_image" accept=".png,.jpg,.jpeg,.webp">
+        </label>
+        <label>Or image URL (optional)
+          <input type="url" name="image_url" value="{{ form.get('image_url', '') if form else '' }}" placeholder="https://...">
+        </label>
+      </div>
+      <div class="form-actions">
+        <a class="text-link" href="{{ url_for('dashboard') }}">Cancel</a>
+        <button type="submit" class="btn btn-primary">Publish food listing →</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

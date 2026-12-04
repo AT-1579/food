@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account · FoodRescue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">F</span>
+      <span>Food<span class="brand-accent">Rescue</span><small>Surplus food redistribution network</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Explore food</a>
+      <button type="button" class="api-pill" id="openApiModalBtn">
+        <span class="api-dot" id="apiStatusDot"></span>
+        <span id="apiStatusText">API not connected</span>
+      </button>
+      <a class="btn btn-outline btn-sm" href="login.html">Sign in</a>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <div id="setupBanner" class="setup-banner hidden">
+      <div><strong>Connect your Google Apps Script Web App URL</strong> before registering.</div>
+      <button type="button" class="btn btn-outline btn-sm" id="bannerConfigBtn">Connect URL</button>
+    </div>
+
+    <div class="auth-grid">
+      <div class="auth-aside">
+        <div class="eyebrow">JOIN THE NETWORK</div>
+        <h1>There is room<br>for <em>everyone.</em></h1>
+        <p>Register as a food provider, an NGO coordinator, or a community volunteer. NGO and volunteer accounts are verified by an administrator before requesting pickups.</p>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-bottom: 4px;">Create your account</h2>
+        <p style="margin: 0 0 18px; color: var(--muted); font-size: 13px;">Choose how you would like to participate.</p>
+        <div id="registerAlert"></div>
+        <form id="registerForm" class="form-stack">
+          <label class="field">
+            Full name
+            <input name="name" required maxlength="100" placeholder="Your full name">
+          </label>
+          <label class="field">
+            Email address
+            <input type="email" name="email" required placeholder="you@example.com">
+          </label>
+          <label class="field">
+            Phone number
+            <input name="phone" maxlength="20" placeholder="Optional contact number">
+          </label>
+          <label class="field">
+            Account role
+            <select name="role" id="roleSelect" required>
+              <option value="provider">Food provider (Canteen / Restaurant / Event)</option>
+              <option value="ngo">NGO / Food bank organisation</option>
+              <option value="volunteer">Volunteer courier</option>
+            </select>
+          </label>
+          <label class="field" id="orgField">
+            Organisation / business name
+            <input name="organization" maxlength="120" placeholder="Organisation or canteen name">
+          </label>
+          <label class="field">
+            Password
+            <input type="password" name="password" minlength="8" required placeholder="At least 8 characters">
+          </label>
+          <button type="submit" class="btn btn-primary btn-block" id="registerSubmitBtn">Create account →</button>
+        </form>
+        <p style="text-align:center; font-size: 13px; color: var(--muted); margin: 18px 0 0;">
+          Already registered? <a href="login.html" style="color: var(--green); font-weight: 700;">Sign in</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Connect Google Apps Script API</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="closeApiModalBtn">Close</button>
+      </div>
+      <form id="apiConfigForm" class="form-stack">
+        <label class="field">
+          Web App URL
+          <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" required>
+        </label>
+        <div id="apiTestResult"></div>
+        <div class="inline-actions" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-outline btn-sm" id="clearApiUrlBtn">Reset</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save &amp; Test Connection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · FoodRescue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">F</span>
+      <span>Food<span class="brand-accent">Rescue</span><small>Surplus food redistribution network</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Explore food</a>
+      <button type="button" class="api-pill" id="openApiModalBtn">
+        <span class="api-dot" id="apiStatusDot"></span>
+        <span id="apiStatusText">API not connected</span>
+      </button>
+      <a class="btn btn-outline btn-sm" href="register.html">Create account</a>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <div id="setupBanner" class="setup-banner hidden">
+      <div><strong>Connect your Google Apps Script Web App URL</strong> before signing in.</div>
+      <button type="button" class="btn btn-outline btn-sm" id="bannerConfigBtn">Connect URL</button>
+    </div>
+
+    <div class="auth-grid">
+      <div class="auth-aside">
+        <div class="eyebrow">WELCOME BACK</div>
+        <h1>Small actions.<br><em>Meaningful impact.</em></h1>
+        <p>Sign in to publish surplus food, coordinate verified NGO and volunteer pickups, and track collection analytics.</p>
+
+        <div class="demo-box">
+          <h4>Quick-fill demo credentials (password: <code>FoodRescue123!</code>)</h4>
+          <div class="demo-btns">
+            <button type="button" class="btn btn-outline btn-sm demo-fill" data-email="provider@foodrescue.local">Provider</button>
+            <button type="button" class="btn btn-outline btn-sm demo-fill" data-email="ngo@foodrescue.local">NGO</button>
+            <button type="button" class="btn btn-outline btn-sm demo-fill" data-email="volunteer@foodrescue.local">Volunteer</button>
+            <button type="button" class="btn btn-outline btn-sm demo-fill" data-email="admin@foodrescue.local">Admin</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-bottom: 4px;">Sign in</h2>
+        <p style="margin: 0 0 18px; color: var(--muted); font-size: 13px;">Enter your FoodRescue account details.</p>
+        <div id="loginAlert"></div>
+        <form id="loginForm" class="form-stack">
+          <label class="field">
+            Email address
+            <input type="email" name="email" id="loginEmail" required placeholder="you@example.com">
+          </label>
+          <label class="field">
+            Password
+            <input type="password" name="password" id="loginPassword" required placeholder="Your password">
+          </label>
+          <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">Sign in →</button>
+        </form>
+        <p style="text-align:center; font-size: 13px; color: var(--muted); margin: 18px 0 0;">
+          New to FoodRescue? <a href="register.html" style="color: var(--green); font-weight: 700;">Create an account</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Connect Google Apps Script API</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="closeApiModalBtn">Close</button>
+      </div>
+      <form id="apiConfigForm" class="form-stack">
+        <label class="field">
+          Web App URL
+          <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" required>
+        </label>
+        <div id="apiTestResult"></div>
+        <div class="inline-actions" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-outline btn-sm" id="clearApiUrlBtn">Reset</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save &amp; Test Connection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}FoodRescue · Save food, share hope{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="pulse"></span> A community-powered food rescue network</div>
+    <h1>Good food should<br><em>feed people,</em> not bins.</h1>
+    <p>FoodRescue connects canteens, restaurants and event organisers with verified NGOs and volunteers so surplus edible food can reach people who need it.</p>
+    <div class="hero-actions"><a class="btn btn-primary" href="{{ url_for('register') }}">Join the network <span>→</span></a><a class="text-link" href="#available">Explore available food</a></div>
+    <div class="hero-note"><span class="avatars">● ● ●</span> Providers · NGOs · Volunteers</div>
+  </div>
+  <div class="hero-art">
+    <div class="art-circle"></div><div class="art-card art-card-main"><div class="food-emoji">🥗</div><span class="art-tag">SURPLUS, NOT WASTE</span><h3>Share a meal.<br>Make a difference.</h3><div class="art-line"><span></span><span></span><span></span></div></div>
+    <div class="floating-stat"><strong>1 meal</strong><small>can make a difference</small></div>
+    <div class="leaf leaf-one">✳</div><div class="leaf leaf-two">✳</div>
+  </div>
+</section>
+<section class="stats-grid">
+  <div class="stat-card"><span class="stat-icon">♧</span><strong>{{ stats.available }}</strong><span>Active food listings</span></div>
+  <div class="stat-card"><span class="stat-icon">⚖</span><strong>{{ "%.1f"|format(stats.kg) }} kg</strong><span>Available surplus weight</span></div>
+  <div class="stat-card"><span class="stat-icon">♡</span><strong>{{ stats.categories }}</strong><span>Active food categories</span></div>
+</section>
+<section id="available" class="section">
+  <div class="section-heading"><div><div class="eyebrow">MAKE EVERY MEAL COUNT</div><h2>Food available nearby</h2><p>Live surplus food listings synchronized from Google Sheets.</p></div><a class="text-link" href="{{ url_for('register') }}">Become a partner →</a></div>
+  {% if listings %}
+  <div class="food-grid">
+    {% for item in listings %}
+    <article class="food-card">
+      {% if item['Food_Image_URL'] %}
+        <img class="food-image" src="{{ item['Food_Image_URL'] }}" alt="{{ item['Food_Name'] }}">
+      {% else %}
+        <div class="food-placeholder"><span>🥘</span><small>{{ item['Food_Category'] or 'FOOD RESCUE LISTING' }}</small></div>
+      {% endif %}
+      <div class="food-card-body">
+        <div class="card-topline">
+          <span class="status-pill">● {{ item['Listing_Status'] }}</span>
+          <span class="quantity">{{ item['Quantity_KG'] }} kg</span>
+        </div>
+        <h3>{{ item['Food_Name'] }}</h3>
+        <p>{{ item['Food_Description'] or 'Fresh surplus food shared by a local provider.' }}</p>
+        <div class="card-meta">
+          <span>⌂ {{ item['Pickup_Address'] }}</span>
+          <span>Pickup by {{ item['Pickup_Deadline'] }}</span>
+        </div>
+        <a class="btn btn-outline full-btn" href="{{ url_for('food_detail', food_id=item['Food_ID']) }}">View details</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state"><div class="empty-icon">♧</div><h3>No active listings yet</h3><p>When a provider shares surplus food, it will appear here.</p><a class="btn btn-primary" href="{{ url_for('register') }}">Register as a provider</a></div>
+  {% endif %}
+</section>
+<section class="callout"><div><div class="eyebrow">BE PART OF THE CHANGE</div><h2>Have surplus food?<br>There's a better next step.</h2><p>Share details once. Let verified community partners coordinate pickup.</p></div><a class="btn btn-light" href="{{ url_for('register') }}">Start sharing food →</a></section>
+{% endblock %}

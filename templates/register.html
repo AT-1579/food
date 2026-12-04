@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Create account · FoodRescue{% endblock %}
+{% block content %}
+<div class="auth-wrap auth-register">
+  <div class="auth-aside">
+    <div class="eyebrow">JOIN THE FOOD RESCUE NETWORK</div>
+    <h1>There's room<br>for <em>everyone.</em></h1>
+    <p>Whether you have surplus food or can help collect and distribute it, you can be part of the solution.</p>
+    <div class="role-mini"><span>🍽️ Provider</span><span>♡ NGO</span><span>✦ Volunteer</span></div>
+  </div>
+  <div class="form-card">
+    <h2>Create your account</h2>
+    <p class="muted">Choose how you'd like to participate.</p>
+    <form method="post" action="{{ url_for('register') }}" class="form-stack">
+      <label>Full name
+        <input name="name" required maxlength="100" value="{{ form.get('name', '') if form else '' }}" placeholder="Your full name">
+      </label>
+      <label>Email address
+        <input type="email" name="email" required value="{{ form.get('email', '') if form else '' }}" placeholder="you@example.com">
+      </label>
+      <label>Phone number
+        <input name="phone" required maxlength="20" value="{{ form.get('phone', '') if form else '' }}" placeholder="10-digit mobile number">
+      </label>
+      <label>Account type
+        <select name="role" id="roleSelect" required>
+          <option value="Provider" {% if form and form.get('role') == 'Provider' %}selected{% endif %}>Food provider</option>
+          <option value="NGO" {% if form and form.get('role') == 'NGO' %}selected{% endif %}>NGO / organisation</option>
+          <option value="Volunteer" {% if form and form.get('role') == 'Volunteer' %}selected{% endif %}>Volunteer</option>
+        </select>
+      </label>
+      <label id="orgField">Organisation / business name
+        <input name="organization" maxlength="120" value="{{ form.get('organization', '') if form else '' }}" placeholder="Organisation or canteen name">
+      </label>
+      <label>Address (optional)
+        <input name="address" maxlength="250" value="{{ form.get('address', '') if form else '' }}" placeholder="City, area, street">
+      </label>
+      <label>Password
+        <input type="password" name="password" minlength="8" required placeholder="At least 8 characters">
+      </label>
+      <button type="submit" class="btn btn-primary full-btn">Create account →</button>
+    </form>
+    <p class="form-foot">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+    <p class="tiny-note">New accounts start with Pending verification until approved by an administrator.</p>
+  </div>
+</div>
+{% endblock %}

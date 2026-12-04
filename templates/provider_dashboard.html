@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Provider dashboard · FoodRescue{% endblock %}
+{% block content %}
+<div id="dashboardSyncRoot" data-sync-url="{{ url_for('api_dashboard_sync') }}">
+  <div class="dashboard-head">
+    <div>
+      <div class="eyebrow">PROVIDER WORKSPACE</div>
+      <h1>Your food listings</h1>
+      <p class="muted">Share surplus food and coordinate safe, timely collection.</p>
+    </div>
+    <a id="providerAddBtn" class="btn btn-primary" href="{{ url_for('new_food') }}" {% if g.user['Verification_Status'] != 'Verified' %}style="display:none"{% endif %}>＋ Add food listing</a>
+    <span id="providerVerifyBadge" class="verified-label" {% if g.user['Verification_Status'] == 'Verified' %}style="display:none"{% endif %}>Verification: {{ g.user['Verification_Status'] }}</span>
+  </div>
+
+  <div class="sync-bar">
+    <div class="sync-status">
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="syncLabel">Live sync (15s)</span>
+      <span>· Last updated: <strong id="syncLastUpdated">Just now</strong></span>
+    </div>
+    <div class="sync-actions">
+      <button type="button" class="btn btn-outline btn-small" id="manualRefreshBtn">↻ Refresh</button>
+    </div>
+  </div>
+
+  <div id="syncAlert"></div>
+  <div id="manualSyncSkeleton" class="table-card skeleton-wrap" style="display:none">
+    <div class="skeleton-line short"></div>
+    <div class="skeleton-line"></div>
+    <div class="skeleton-line med"></div>
+  </div>
+
+  <div id="providerVerifyWarning" class="flash flash-warning" {% if g.user['Verification_Status'] == 'Verified' %}style="display:none"{% endif %}>
+    Your provider account status is <strong>{{ g.user['Verification_Status'] }}</strong>. Once an administrator verifies your account, you can publish food listings.
+  </div>
+
+  <div class="summary-strip">
+    <div><strong id="provTotalCount">{{ listings|length }}</strong><span>Total listings</span></div>
+    <div><strong id="provAvailCount">{{ listings|selectattr('Listing_Status','equalto','Available')|list|length }}</strong><span>Available</span></div>
+    <div><strong id="provCollectedCount">{{ listings|selectattr('Listing_Status','equalto','Collected')|list|length }}</strong><span>Collected</span></div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-title"><h2>Recent listings</h2><span class="muted" id="provListingsCountLabel">{{ listings|length }} records</span></div>
+    <div id="providerListingsWrap">
+      {% if listings %}
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Food</th><th>Category</th><th>Quantity</th><th>Pickup deadline</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for item in listings %}
+            <tr>
+              <td><strong>{{ item['Food_Name'] }}</strong><small>{{ item['Food_Description'][:65] }}</small></td>
+              <td>{{ item['Food_Category'] or '—' }}</td>
+              <td>{{ item['Quantity_KG'] }} kg</td>
+              <td>{{ item['Pickup_Deadline'] }}</td>
+              <td><span class="table-status status-{{ item['Listing_Status']|lower }}">{{ item['Listing_Status'] }}</span></td>
+              <td><a class="text-link" href="{{ url_for('food_detail', food_id=item['Food_ID']) }}">Open →</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state compact">
+        <h3>Your first listing starts here</h3>
+        <p>Add surplus food so verified partners can request a pickup.</p>
+        {% if g.user['Verification_Status'] == 'Verified' %}
+          <a class="btn btn-primary" href="{{ url_for('new_food') }}">Add food listing</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-title"><h2>Pickup requests</h2><span class="muted">Review requests from NGOs and volunteers</span></div>
+    <div id="providerRequestsWrap">
+      {% if pickup_requests %}
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Food</th><th>Requester</th><th>Requested Qty</th><th>Message</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for r in pickup_requests %}
+            <tr>
+              <td><strong>{{ r['Food_Name'] }}</strong><small>{{ r['Request_ID'] }}</small></td>
+              <td>{{ r['Requester_ID'] }}<small>{{ r['Requester_Role'] }}</small></td>
+              <td>{{ r['Requested_Quantity_KG'] }} kg</td>
+              <td>{{ r['Request_Message'] or '—' }}</td>
+              <td><span class="table-status status-{{ r['Request_Status']|lower }}">{{ r['Request_Status'] }}</span></td>
+              <td>
+                {% if r['Request_Status'] == 'Pending' %}
+                  <div class="inline-actions">
+                    <form method="post" action="{{ url_for('update_request', request_id=r['Request_ID'], action='approve') }}">
+                      <button type="submit" class="btn btn-primary btn-small">Approve</button>
+                    </form>
+                    <form method="post" action="{{ url_for('update_request', request_id=r['Request_ID'], action='reject') }}">
+                      <button type="submit" class="btn btn-outline btn-small">Reject</button>
+                    </form>
+                  </div>
+                {% elif r['Request_Status'] == 'Approved' %}
+                  <form method="post" action="{{ url_for('update_request', request_id=r['Request_ID'], action='collect') }}">
+                    <button type="submit" class="btn btn-primary btn-small">Mark collected</button>
+                  </form>
+                {% else %}—{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state compact"><p>No pickup requests yet. They will appear here when an NGO or volunteer requests your food.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="info-banner">Tip: Add an accurate preparation time, pickup deadline and address. Only list food that has been handled and stored safely.</div>
+</div>
+{% endblock %}

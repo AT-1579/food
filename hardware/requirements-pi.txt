@@ -1,0 +1,7 @@
+# Install on Raspberry Pi 5 (Raspberry Pi OS Bookworm / Python 3.10+)
+Flask>=3.0,<4.0
+Pillow>=10.0
+# Raspberry Pi specific hardware packages (install on Pi OS only):
+# picamera2
+# rpi-lgpio
+# hx711

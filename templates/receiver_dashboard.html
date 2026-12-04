@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Community dashboard · FoodRescue{% endblock %}
+{% block content %}
+<div id="dashboardSyncRoot" data-sync-url="{{ url_for('api_dashboard_sync') }}">
+  <div class="dashboard-head">
+    <div>
+      <div class="eyebrow">{{ g.user['Role']|upper }} WORKSPACE</div>
+      <h1>Find food. Coordinate care.</h1>
+      <p class="muted">Browse active listings, submit pickup requests, and track your collections.</p>
+    </div>
+    <span id="receiverVerifyBadge" class="verified-label">{{ '✓ Verified account' if g.user['Verification_Status'] == 'Verified' else 'Verification: ' + g.user['Verification_Status'] }}</span>
+  </div>
+
+  <div class="sync-bar">
+    <div class="sync-status">
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="syncLabel">Live sync (15s)</span>
+      <span>· Last updated: <strong id="syncLastUpdated">Just now</strong></span>
+    </div>
+    <div class="sync-actions">
+      <button type="button" class="btn btn-outline btn-small" id="manualRefreshBtn">↻ Refresh</button>
+    </div>
+  </div>
+
+  <div id="syncAlert"></div>
+  <div id="manualSyncSkeleton" class="table-card skeleton-wrap" style="display:none">
+    <div class="skeleton-line short"></div>
+    <div class="skeleton-line"></div>
+    <div class="skeleton-line med"></div>
+  </div>
+
+  <div id="receiverVerifyWarning" class="flash flash-warning" {% if g.user['Verification_Status'] == 'Verified' %}style="display:none"{% endif %}>
+    Your account is currently <strong>{{ g.user['Verification_Status'] }}</strong>. You can browse listings, but cannot request pickups until verified by an administrator.
+  </div>
+
+  <section class="section dashboard-section">
+    <div class="section-heading"><div><h2>Available food</h2><p>Active listings from Google Sheets.</p></div></div>
+    <div id="receiverFoodsWrap">
+      {% if listings %}
+      <div class="food-grid">
+        {% for item in listings %}
+        <article class="food-card">
+          {% if item['Food_Image_URL'] %}
+            <img class="food-image" src="{{ item['Food_Image_URL'] }}" alt="{{ item['Food_Name'] }}">
+          {% else %}
+            <div class="food-placeholder"><span>🥘</span><small>{{ item['Food_Category'] or 'FOOD RESCUE LISTING' }}</small></div>
+          {% endif %}
+          <div class="food-card-body">
+            <div class="card-topline">
+              <span class="status-pill">● {{ item['Listing_Status'] }}</span>
+              <span class="quantity">{{ item['Quantity_KG'] }} kg</span>
+            </div>
+            <h3>{{ item['Food_Name'] }}</h3>
+            <p>{{ item['Food_Description'] or 'Surplus food shared by a local provider.' }}</p>
+            <div class="card-meta">
+              <span>{{ item['Pickup_Address'] }}</span>
+              <span>By {{ item['Pickup_Deadline'] }}</span>
+            </div>
+            {% if g.user['Verification_Status'] == 'Verified' %}
+              <form method="post" action="{{ url_for('request_pickup', food_id=item['Food_ID']) }}" class="request-form" data-food-id="{{ item['Food_ID'] }}">
+                <input type="number" name="quantity_kg" min="0.1" max="{{ item['Quantity_KG'] }}" step="0.1" value="{{ item['Quantity_KG'] }}" required placeholder="Quantity (kg)">
+                <input name="message" placeholder="Pickup note (optional)" maxlength="250">
+                <button type="submit" class="btn btn-primary full-btn">Request pickup</button>
+              </form>
+            {% else %}
+              <button type="button" class="btn btn-outline full-btn" disabled>Verification required</button>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state"><h3>No food available right now</h3><p>Check again later for new surplus listings.</p></div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading"><div><h2>Your pickup requests</h2><p>Track approval and mark approved pickups collected.</p></div></div>
+    <div class="table-card" id="receiverRequestsWrap">
+      {% if requests %}
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Food</th><th>Requested Qty</th><th>Request date</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for r in requests %}
+            <tr>
+              <td><strong>{{ r['Food_Name'] }}</strong><small>{{ r['Request_ID'] }}</small></td>
+              <td>{{ r['Requested_Quantity_KG'] }} kg</td>
+              <td>{{ r['Created_At'] }}</td>
+              <td><span class="table-status status-{{ r['Request_Status']|lower }}">{{ r['Request_Status'] }}</span></td>
+              <td>
+                {% if r['Request_Status'] == 'Approved' %}
+                  <form method="post" action="{{ url_for('update_request', request_id=r['Request_ID'], action='collect') }}">
+                    <button type="submit" class="btn btn-primary btn-small">Confirm collected</button>
+                  </form>
+                {% else %}—{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state compact"><p>You haven't requested a pickup yet.</p></div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading"><div><h2>Completed collections</h2><p>Food donations collected by you.</p></div></div>
+    <div class="table-card" id="receiverCollectionsWrap">
+      {% if collections %}
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Collection ID</th><th>Food ID</th><th>Collected Qty</th><th>Collected At</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for c in collections %}
+            <tr>
+              <td><strong>{{ c['Collection_ID'] }}</strong></td>
+              <td>{{ c['Food_ID'] }}</td>
+              <td>{{ c['Collected_Quantity_KG'] }} kg</td>
+              <td>{{ c['Collection_DateTime'] }}</td>
+              <td><span class="table-status status-collected">{{ c['Collection_Status'] }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state compact"><p>No completed collections recorded yet.</p></div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
